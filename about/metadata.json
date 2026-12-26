@@ -1,0 +1,12 @@
+{
+  "id": "local.dream30",
+  "name": "Dream30",
+  "author": "Local",
+  "modVer": "1.0",
+  "supportedGameVer": [
+    "*"
+  ],
+  "assemblies": [
+    "Dream30.dll"
+  ]
+}
