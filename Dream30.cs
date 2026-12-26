@@ -20,7 +20,7 @@ public sealed class Dream30 : ModBehaviour {
         oldFps=Application.targetFrameRate;
         oldSync=QualitySettings.vSyncCount;
         Limit();
-        Debug.Log("[Dream30] 1.1 active");
+        Debug.Log("[Dream30] 1.2 active");
     }
     void Limit() {
         cap=Application.isFocused ? 30 : 15;
@@ -36,11 +36,29 @@ public sealed class Dream30 : ModBehaviour {
         if(manager && manager.effectQualityOverride==written) manager.effectQualityOverride=previous;
         manager=null;
     }
+    readonly TransitionBudget transition = new TransitionBudget();
+    void ClearSample() {
+        governor.ResetWindow();
+        seconds=worst=0;
+        count=over40=0;
+    }
     void LateUpdate() {
         Limit();
-        if(!Application.isFocused || Time.timeScale==0) { governor.ResetWindow(); return; }
+        var zone=ZoneManager.softInstance;
+        double now=Time.realtimeSinceStartupAsDouble;
+        transition.Update(zone && zone.isInAnyTransition,Application.isFocused,now);
+        if(transition.Changed) {
+            ClearSample();
+            if(transition.Active) governor.EnterRoom();
+            else Debug.Log("[Dream30] transitionMs="+((now-transition.Start)*1000).ToString("F0")+" zone="+Region());
+        }
+        if(!Application.isFocused || (!transition.Active && Time.timeScale==0)) { ClearSample(); return; }
         var settings=DewSave.platformSettings?.graphics;
         if(settings==null) return;
+        if(!transition.Active && !transition.Changed) Sample();
+        ApplyGraphics(settings);
+    }
+    void Sample() {
         float dt=Time.unscaledDeltaTime;
         governor.Tick(dt);
         seconds+=dt;
@@ -52,6 +70,8 @@ public sealed class Dream30 : ModBehaviour {
             worst=0;
             seconds=0; count=over40=0;
         }
+    }
+    void ApplyGraphics(DewGraphicsSettings settings) {
         int level=governor.Level;
         var next=GraphicsManager.softInstance;
         if(next!=manager) {
@@ -60,12 +80,12 @@ public sealed class Dream30 : ModBehaviour {
             if(manager) previous=written=manager.effectQualityOverride;
         }
         if(manager && manager.effectQualityOverride==written && !previous.HasValue) {
-            var desired=level==0 ? Quality3Levels.Medium : Quality3Levels.Low;
+            var desired=Quality3Levels.Low;
             written=settings.particleEffectQuality<desired ? settings.particleEffectQuality : desired;
             manager.effectQualityOverride=written;
         }
         // Avoid stacking two resolution controllers.
-        ambient.Apply(level);
+        if(!transition.Active) ambient.Apply(level);
         var pipeline=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if(asset!=pipeline) {
             RestoreScale();
@@ -73,11 +93,11 @@ public sealed class Dream30 : ModBehaviour {
             if(asset) { original=applied=asset.renderScale; shadows=shadowSet=asset.shadowDistance; }
         }
         if(asset && Mathf.Approximately(asset.renderScale,applied)) {
-            float scale=settings.enableDynamicResolution ? original : Mathf.Min(original,level==0?.90f:level==1?.80f:level==2?.70f:.60f);
+            float scale=settings.enableDynamicResolution ? original : Mathf.Min(original,governor.Scale);
             if(!Mathf.Approximately(scale,applied)) asset.renderScale=applied=scale;
         }
         if(asset && Mathf.Approximately(asset.shadowDistance,shadowSet)) {
-            float distance=shadows*(level<=1?1f:level==2?.80f:.65f);
+            float distance=shadows*governor.Shadow;
             if(!Mathf.Approximately(distance,shadowSet)) asset.shadowDistance=shadowSet=distance;
         }
         if(level!=last) {
@@ -86,6 +106,7 @@ public sealed class Dream30 : ModBehaviour {
         }
     }
     void OnDestroy() {
+        transition.Restore();
         ambient.Restore();
         RestoreEffects();
         RestoreScale();
@@ -93,5 +114,3 @@ public sealed class Dream30 : ModBehaviour {
         if(QualitySettings.vSyncCount==0) QualitySettings.vSyncCount=oldSync;
     }
 }
-
-

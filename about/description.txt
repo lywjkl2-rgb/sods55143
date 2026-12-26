@@ -1,1 +1,1 @@
-30 FPS cap with adaptive effects and rendering. Keeps fog and bloom settings intact.
+Dream30 v1.2 | 30 FPS 집중 모드 • 방 이동 중 비동기 로딩을 지원하고 전투 부하에 맞춰 그림자와 환경 효과를 줄입니다. 렌더링 비율 50~80%를 사용하려면 게임의 동적 해상도를 꺼 주세요.

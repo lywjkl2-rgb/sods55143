@@ -21,7 +21,7 @@ public sealed class AmbientBudget {
     }
     public void Apply(int level) {
         if(level!=last) { Restore(); last=level; next=0; }
-        if(level==0 || Time.unscaledTime<next || EnvParticle.instances==null) return;
+        if(Time.unscaledTime<next || EnvParticle.instances==null) return;
         next=Time.unscaledTime+1f;
         for(int i=items.Count-1;i>=0;i--) if(!items[i].ps) items.RemoveAt(i);
         foreach(var env in EnvParticle.instances) {
@@ -35,7 +35,7 @@ public sealed class AmbientBudget {
                 var em=ps.emission;
                 float rate=em.rateOverTimeMultiplier;
                 if(!em.enabled || rate<=0) continue;
-                float value=rate*(level==1?.75f:level==2?.50f:.30f);
+                float value=rate*(level==0?.55f:level==1?.35f:level==2?.20f:.10f);
                 em.rateOverTimeMultiplier=value;
                 items.Add(new Entry {ps=ps,original=rate,applied=value});
             }

@@ -1,8 +1,8 @@
 {
   "id": "local.dream30",
-  "name": "Dream30",
+  "name": "Dream30 v1.2",
   "author": "Local",
-  "modVer": "1.1",
+  "modVer": "1.2",
   "supportedGameVer": [
     "*"
   ],
@@ -10,4 +10,3 @@
     "Dream30.dll"
   ]
 }
-

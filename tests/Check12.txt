@@ -1,0 +1,60 @@
+using System;
+using UnityEngine;
+namespace UnityEngine {
+    public enum ThreadPriority { Low, BelowNormal, Normal, High }
+    public static class Application { public static ThreadPriority backgroundLoadingPriority; }
+    public static class QualitySettings { public static int asyncUploadTimeSlice; }
+}
+class Check12 {
+    static void Check(bool ok,string name) {
+        if(!ok) throw new Exception(name);
+        Console.WriteLine("PASS "+name);
+    }
+    static void Main() {
+        foreach(int fps in new[]{16,17,20,24,25,27,30}) {
+            var g=new Governor();
+            int n=0;
+            while(n<fps*2 && g.Level<3) { g.Tick(1f/fps); n++; }
+            Check(fps==30 ? g.Level==0 : g.Level==3 && (fps>20 || n==2),fps+" FPS, frames="+n);
+        }
+        var r=new Governor();
+        r.Tick(.25f); r.Tick(.034f);
+        Check(r.Level==0,"isolated stall");
+        r.Tick(.06f); r.Tick(.4f); r.Tick(.06f);
+        Check(r.Level==0,"break burst");
+        r.EnterRoom();
+        Check(r.Level==2 && r.Scale==.60f && r.Shadow==.30f,"room entry");
+        r.Tick(.06f);r.Tick(.06f);r.EnterRoom();
+        Check(r.Level==3 && r.Scale==.50f && r.Shadow==0,"pressure retained");
+        for(int i=0;i<90;i++) r.Tick(1f/30);
+        Check(r.Level==3,"hold");
+        for(int i=0;i<60;i++) r.Tick(1f/30);
+        Check(r.Level==2,"step up");
+        for(int i=0;i<420;i++) r.Tick(1f/30);
+        Check(r.Level==0 && r.Scale==.80f && r.Shadow==.70f,"full recovery");
+        var b=new TransitionBudget();
+        QualitySettings.asyncUploadTimeSlice=2;
+        b.Update(false,true,0);
+        Check(!b.Changed && !b.Boosting,"idle");
+        b.Update(true,true,1);
+        Check(b.Changed && b.Start==1 && Application.backgroundLoadingPriority==ThreadPriority.Normal && QualitySettings.asyncUploadTimeSlice==6,"boost");
+        b.Update(true,false,2);
+        Check(!b.Changed && !b.Boosting && QualitySettings.asyncUploadTimeSlice==2,"unfocused");
+        b.Update(true,true,3);
+        Check(b.Boosting && b.Start==1,"resume");
+        b.Update(true,true,9);
+        Check(!b.Boosting && Application.backgroundLoadingPriority==ThreadPriority.Low,"timeout");
+        b.Update(false,true,10);
+        Check(b.Changed && !b.Active,"exit");
+        b.Update(true,true,11);
+        b.Update(false,true,12);
+        Check(QualitySettings.asyncUploadTimeSlice==2 && Application.backgroundLoadingPriority==ThreadPriority.Low,"restore");
+        b.Update(true,true,13);
+        QualitySettings.asyncUploadTimeSlice=9;
+        Application.backgroundLoadingPriority=ThreadPriority.High;
+        b.Restore();
+        Check(QualitySettings.asyncUploadTimeSlice==9 && Application.backgroundLoadingPriority==ThreadPriority.High,"external change");
+        b.Update(true,true,14);
+        Check(QualitySettings.asyncUploadTimeSlice==9 && Application.backgroundLoadingPriority==ThreadPriority.High,"higher values");
+    }
+}
