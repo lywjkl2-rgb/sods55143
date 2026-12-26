@@ -6,7 +6,12 @@ public sealed class Dream30 : ModBehaviour {
     readonly Governor governor = new Governor();
     int oldFps, oldSync, cap, last=-1;
     UniversalRenderPipelineAsset asset;
-    float original, applied;
+    float original, applied, shadows, shadowSet, worst;
+    readonly AmbientBudget ambient=new AmbientBudget();
+    string Region() {
+        var zm=ZoneManager.softInstance;
+        return zm && zm.currentZone ? zm.currentZone.name : "menu";
+    }
     GraphicsManager manager;
     Quality3Levels? previous, written;
     float seconds;
@@ -15,7 +20,7 @@ public sealed class Dream30 : ModBehaviour {
         oldFps=Application.targetFrameRate;
         oldSync=QualitySettings.vSyncCount;
         Limit();
-        Debug.Log("[Dream30] active");
+        Debug.Log("[Dream30] 1.1 active");
     }
     void Limit() {
         cap=Application.isFocused ? 30 : 15;
@@ -24,6 +29,7 @@ public sealed class Dream30 : ModBehaviour {
     }
     void RestoreScale() {
         if(asset && Mathf.Approximately(asset.renderScale,applied)) asset.renderScale=original;
+        if(asset && Mathf.Approximately(asset.shadowDistance,shadowSet)) asset.shadowDistance=shadows;
         asset=null;
     }
     void RestoreEffects() {
@@ -40,8 +46,10 @@ public sealed class Dream30 : ModBehaviour {
         seconds+=dt;
         count++;
         if(dt>.040f) over40++;
-        if(seconds>=60f) {
-            Debug.Log("[Dream30] fps="+(count/seconds).ToString("F1")+" over40ms="+over40+"/"+count);
+        worst=Mathf.Max(worst,dt);
+        if(seconds>=5f) {
+            Debug.Log("[Dream30] fps="+(count/seconds).ToString("F1")+" over40ms="+over40+"/"+count+" maxMs="+(worst*1000).ToString("F0")+" zone="+Region()+" level="+governor.Level+" ambient="+ambient.Count);
+            worst=0;
             seconds=0; count=over40=0;
         }
         int level=governor.Level;
@@ -57,26 +65,33 @@ public sealed class Dream30 : ModBehaviour {
             manager.effectQualityOverride=written;
         }
         // Avoid stacking two resolution controllers.
-        var pipeline=settings.enableDynamicResolution ? null : GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+        ambient.Apply(level);
+        var pipeline=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if(asset!=pipeline) {
             RestoreScale();
             asset=pipeline;
-            if(asset) original=applied=asset.renderScale;
+            if(asset) { original=applied=asset.renderScale; shadows=shadowSet=asset.shadowDistance; }
         }
         if(asset && Mathf.Approximately(asset.renderScale,applied)) {
-            float scale=Mathf.Min(original,level==0?.90f:level==1?.82f:.75f);
+            float scale=settings.enableDynamicResolution ? original : Mathf.Min(original,level==0?.90f:level==1?.80f:level==2?.70f:.60f);
             if(!Mathf.Approximately(scale,applied)) asset.renderScale=applied=scale;
+        }
+        if(asset && Mathf.Approximately(asset.shadowDistance,shadowSet)) {
+            float distance=shadows*(level<=1?1f:level==2?.80f:.65f);
+            if(!Mathf.Approximately(distance,shadowSet)) asset.shadowDistance=shadowSet=distance;
         }
         if(level!=last) {
             last=level;
-            Debug.Log("[Dream30] level="+level+" scale="+(asset?applied.ToString("F2"):"game"));
+            Debug.Log("[Dream30] level="+level+" scale="+(asset && !settings.enableDynamicResolution?applied.ToString("F2"):"game"));
         }
     }
     void OnDestroy() {
+        ambient.Restore();
         RestoreEffects();
         RestoreScale();
         if(Application.targetFrameRate==cap) Application.targetFrameRate=oldFps;
         if(QualitySettings.vSyncCount==0) QualitySettings.vSyncCount=oldSync;
     }
 }
+
 

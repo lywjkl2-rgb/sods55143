@@ -250,4 +250,4 @@
       <Private>False</Private>
     </Reference>
   </ItemGroup>
-</Project>
+<ItemGroup><Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(GameManagedDir)\UnityEngine.ParticleSystemModule.dll" Private="false"/></ItemGroup></Project>

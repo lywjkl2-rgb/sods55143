@@ -1,0 +1,25 @@
+using System;
+class Test {
+ static void Check(bool ok,string label){if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label);}
+ static void Main(){
+ foreach(int fps in new[]{16,17,20,24,25,27,30}){
+ var g=new Governor();var old=new OldGovernor();
+ int a=0,b=0;
+ for(int i=1;i<=fps*4;i++){g.Tick(1f/fps);old.Tick(1f/fps);if(g.Level==3 && a==0)a=i;if(old.Level==2 && b==0)b=i;}
+ Check(fps==30?a==0 && g.Level==0: a>0 && (fps>20 || a==3),fps+" fps: max level frames v1="+b+" v1.1="+a);
+ }
+ var r=new Governor();
+ r.Tick(.1f);for(int j=0;j<60;j++)r.Tick(1f/30);
+ Check(r.Level==0,"single spike");
+ r=new Governor();r.Tick(.06f);r.Tick(.06f);r.Tick(1f);r.Tick(.06f);
+ Check(r.Level==0,"loading break");
+ r.Tick(.06f);r.Tick(.06f);Check(r.Level==3,"burst");
+ for(int j=0;j<120;j++)r.Tick(1f/30);
+ Check(r.Level==3,"hold");
+ for(int j=0;j<60;j++)r.Tick(1f/30);
+ Check(r.Level==2,"gradual recovery");
+ for(int j=0;j<600;j++)r.Tick(1f/30);
+ Check(r.Level==0,"full recovery");
+ }
+}
+
