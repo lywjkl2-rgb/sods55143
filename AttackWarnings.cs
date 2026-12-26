@@ -12,6 +12,7 @@ public sealed class AttackWarnings : IDisposable {
     readonly int tint=Shader.PropertyToID("_Color"), alpha=Shader.PropertyToID("_Alpha");
     GameObject root;
     WarningGraphic view;
+    public bool Enabled => enabled && !reported;
     bool enabled=true, reported;
     int seen;
     public void Start() {

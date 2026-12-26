@@ -1,12 +1,18 @@
 # sods55143
 
-**Dream30 v1.3**는 Shape of Dreams의 노트북용 비공식 모드입니다. 게임 창은 30FPS, 백그라운드는 15FPS로 제한합니다.
+**Dream30 v1.4**는 Shape of Dreams의 노트북용 비공식 모드입니다. 게임 창은 30FPS, 백그라운드는 15FPS로 제한합니다.
 
-[설치 ZIP 다운로드](https://github.com/lywjkl2-rgb/sods55143/releases/download/v1.3/Dream30-1.3.zip) · [표식 사용법](docs/v1.3.txt) · [그래픽 설정](docs/v1.2.txt) · [v1.2 복구용](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.2) · [v1.1 백업](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.1) · [v1.0](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.0)
+[설치 ZIP 다운로드](https://github.com/lywjkl2-rgb/sods55143/releases/download/v1.4/Dream30-1.4.zip) · [동기화 안내](docs/v1.4.txt) · [v1.3 복구용](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.3) · [표식 사용법](docs/v1.3.txt) · [그래픽 설정](docs/v1.2.txt) · [v1.2 복구용](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.2) · [v1.1 백업](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.1) · [v1.0](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.0)
 
 ## 설치
 
-게임을 종료하고 Steam의 로컬 파일 탐색에서 게임 폴더를 엽니다. ZIP 안의 Dream30 폴더를 Mods 아래에 넣고 타이틀 화면에서 Dream30 v1.3를 활성화합니다. 최종 경로는 Mods/Dream30/Dream30.dll입니다. 모드가 렌더링 비율을 조절하려면 게임 내 동적 해상도를 끕니다.
+게임을 종료하고 Steam의 로컬 파일 탐색에서 게임 폴더를 엽니다. ZIP 안의 Dream30 폴더를 Mods 아래에 넣고 타이틀 화면에서 Dream30 v1.4를 활성화합니다. 최종 경로는 Mods/Dream30/Dream30.dll입니다. 모드가 렌더링 비율을 조절하려면 게임 내 동적 해상도를 끕니다.
+
+## v1.4 프레임 간격 조절
+
+F9로 자동 동기화와 기존 타이머 방식을 비교합니다. 둘 다 30FPS를 목표로 합니다. 90Hz에서는 3회, 60Hz에서는 2회, 120Hz에서는 4회씩 동기화합니다. 주사율이 맞지 않거나 동기화가 무시되어 목표를 초과하는 경우 타이머로 복귀합니다. 감지 전 일시적인 초과가 가능합니다. F8과 F9 변경 시 짧은 안내가 표시됩니다.
+
+모의 테스트 총 53개를 통과했습니다. 실제 표시 간격과 입력 지연은 게임에서 확인해야 합니다. [Unity 프레임 제한 문서](https://docs.unity3d.com/ja/6000.0/ScriptReference/Application-targetFrameRate.html)
 
 ## v1.3 적 공격 예고
 

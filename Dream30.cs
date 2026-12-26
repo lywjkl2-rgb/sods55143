@@ -5,6 +5,10 @@ using UnityEngine.Rendering.Universal;
 public sealed class Dream30 : ModBehaviour {
     readonly Governor governor = new Governor();
     int oldFps, oldSync, cap, last=-1;
+    readonly FramePacing pacing=new FramePacing();
+    ModeNotice notice;
+    double deviation;
+    int lastSync=-1;
     UniversalRenderPipelineAsset asset;
     float original, applied, shadows, shadowSet, worst;
     readonly AmbientBudget ambient=new AmbientBudget();
@@ -20,8 +24,10 @@ public sealed class Dream30 : ModBehaviour {
     void Awake() {
         oldFps=Application.targetFrameRate;
         oldSync=QualitySettings.vSyncCount;
+        notice=gameObject.AddComponent<ModeNotice>();
+        notice.enabled=false;
         Limit();
-        Debug.Log("[Dream30] 1.3 active");
+        Debug.Log("[Dream30] 1.4 active");
         try {
             warnings=new AttackWarnings();
             warnings.Start();
@@ -31,10 +37,21 @@ public sealed class Dream30 : ModBehaviour {
             warnings=null;
         }
     }
-    void Limit() {
-        cap=Application.isFocused ? 30 : 15;
-        if(QualitySettings.vSyncCount!=0) QualitySettings.vSyncCount=0;
+    void Limit(bool toggle=false) {
+        double hz=Screen.currentResolution.refreshRateRatio.value;
+        if(toggle) pacing.Toggle();
+        pacing.Step(Application.isFocused,hz,Time.unscaledDeltaTime);
+        cap=pacing.Cap;
         if(Application.targetFrameRate!=cap) Application.targetFrameRate=cap;
+        if(QualitySettings.vSyncCount!=pacing.Sync) QualitySettings.vSyncCount=pacing.Sync;
+        if(lastSync!=pacing.Sync || toggle) {
+            ClearSample();
+            lastSync=pacing.Sync;
+            Debug.Log("[Dream30] hz="+hz.ToString("F3")+" sync="+lastSync+" cap="+cap+" fallback="+pacing.Rejected);
+            if(toggle || pacing.Rejected)
+                notice.Show(lastSync>0 ? "F9   |   30 FPS   •   VSync x"+lastSync :
+                    pacing.Auto ? "F9   |   30 FPS   •   Timer (fallback)" : "F9   |   30 FPS   •   Timer");
+        }
     }
     void RestoreScale() {
         if(asset && Mathf.Approximately(asset.renderScale,applied)) asset.renderScale=original;
@@ -48,15 +65,20 @@ public sealed class Dream30 : ModBehaviour {
     readonly TransitionBudget transition = new TransitionBudget();
     void ClearSample() {
         governor.ResetWindow();
+        deviation=0;
         seconds=worst=0;
         count=over40=0;
     }
     void LateUpdate() {
-        Limit();
+        var kb=UnityEngine.InputSystem.Keyboard.current;
+        Limit(Application.isFocused && kb!=null && kb.f9Key.wasPressedThisFrame);
         var zone=ZoneManager.softInstance;
         double now=Time.realtimeSinceStartupAsDouble;
         transition.Update(zone && zone.isInAnyTransition,Application.isFocused,now);
+        bool visible=warnings!=null && warnings.Enabled;
         warnings?.Draw(transition.Active || !Application.isFocused || Time.timeScale==0);
+        if(warnings!=null && visible!=warnings.Enabled)
+            notice.Show("F8   |   Attack warnings   "+(warnings.Enabled?"ON":"OFF"));
         if(transition.Changed) {
             ClearSample();
             if(transition.Active) governor.EnterRoom();
@@ -71,12 +93,14 @@ public sealed class Dream30 : ModBehaviour {
     void Sample() {
         float dt=Time.unscaledDeltaTime;
         governor.Tick(dt);
+        deviation+=System.Math.Abs(dt*1000.0-1000.0/30);
         seconds+=dt;
         count++;
         if(dt>.040f) over40++;
         worst=Mathf.Max(worst,dt);
         if(seconds>=5f) {
-            Debug.Log("[Dream30] fps="+(count/seconds).ToString("F1")+" over40ms="+over40+"/"+count+" maxMs="+(worst*1000).ToString("F0")+" zone="+Region()+" level="+governor.Level+" ambient="+ambient.Count);
+            Debug.Log("[Dream30] fps="+(count/seconds).ToString("F1")+" over40ms="+over40+"/"+count+" maxMs="+(worst*1000).ToString("F0")+" zone="+Region()+" level="+governor.Level+" ambient="+ambient.Count+" sync="+pacing.Sync+" meanAbsMs="+(deviation/count).ToString("F2"));
+            deviation=0;
             worst=0;
             seconds=0; count=over40=0;
         }
@@ -116,12 +140,13 @@ public sealed class Dream30 : ModBehaviour {
         }
     }
     void OnDestroy() {
+        if(notice) Destroy(notice);
         warnings?.Dispose();
         transition.Restore();
         ambient.Restore();
         RestoreEffects();
         RestoreScale();
         if(Application.targetFrameRate==cap) Application.targetFrameRate=oldFps;
-        if(QualitySettings.vSyncCount==0) QualitySettings.vSyncCount=oldSync;
+        if(QualitySettings.vSyncCount==pacing.Sync) QualitySettings.vSyncCount=oldSync;
     }
 }

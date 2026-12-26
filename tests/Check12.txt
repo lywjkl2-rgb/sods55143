@@ -12,6 +12,7 @@ class Check12 {
     }
     static void Main() {
         VisibilityTests.Run();
+        PacingTests.Run();
         foreach(int fps in new[]{16,17,20,24,25,27,30}) {
             var g=new Governor();
             int n=0;

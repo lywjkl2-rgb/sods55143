@@ -1,0 +1,26 @@
+using System;
+static class PacingTests {
+    static void Check(bool condition,string name) {
+        if(!condition) throw new Exception(name);
+        Console.WriteLine("PASS "+name);
+    }
+    public static void Run() {
+        var p=new FramePacing();
+        foreach(var pair in new (double hz,int n)[]{(30,1),(59.94,2),(60,2),(89.91,3),(90,3),(120,4),(144,0),(165,0),(75,0),(90.1,0),(0,0),(double.NaN,0)}) {
+            p.Step(true,pair.hz,1.0/30);
+            Check(p.Sync==pair.n && p.Cap==30,"display "+pair.hz);
+        }
+        p.Step(false,90,.033); Check(p.Cap==15 && p.Sync==0,"background");
+        p.Step(true,90,.066); Check(p.Cap==30 && p.Sync==3,"focus");
+        for(int i=0;i<120;i++) p.Step(true,90,(i%2==0?2:4)/90.0);
+        Check(p.Sync==3 && !p.Rejected,"balanced jitter");
+        p.Toggle(); p.Step(true,90,.033);
+        Check(p.Sync==0 && !p.Auto && p.Cap==30,"timer");
+        p.Toggle(); p.Step(true,90,.033);
+        Check(p.Sync==3 && p.Auto,"auto");
+        for(int i=0;i<6;i++) p.Step(true,90,1.0/90);
+        Check(p.Rejected && p.Sync==0 && p.Cap==30,"ignored sync");
+        p.Step(true,90,.033);
+        Check(p.Sync==0,"fallback retained");
+    }
+}
