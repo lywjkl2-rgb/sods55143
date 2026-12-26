@@ -1,0 +1,40 @@
+using System;
+
+static class VisibilityTests {
+    static void Check(bool ok,string label) {
+        if(!ok) throw new Exception(label);
+        Console.WriteLine("PASS "+label);
+    }
+    public static void Run() {
+        var w=new WarningLayout();
+        void Add(int id,float x,float y,float p) => w.Offer(id,x,y,p,1920,1080);
+        Add(1,-1,200,.5f); Add(2,1921,200,.6f); Add(3,100,-20,.7f);
+        Check(w.Count==0,"offscreen");
+        Add(4,200,200,0); Add(5,200,200,float.NaN); Add(6,200,200,2);
+        Check(w.Count==0,"invalid progress");
+        Add(7,200,200,.45f); Add(7,200,200,.9f); Add(7,200,200,.5f);
+        Check(w.Count==1 && w.marks[0].progress==.9f,"same caster");
+        w.Clear();
+        for(int i=0;i<6;i++) Add(i,400,300,i==5?.95f:.5f);
+        w.Arrange(1080);
+        Check(w.Count==4,"four lanes");
+        Check(w.marks[0].id==5,"late warning priority");
+        for(int i=1;i<4;i++) Check(w.marks[i].y-w.marks[i-1].y>=32,"gap "+i);
+        w.Clear();
+        for(int i=0;i<30;i++) Add(i,100+i*45,200,(i+1)/30f);
+        w.Arrange(1080);
+        Check(w.Count==12 && Array.TrueForAll(w.marks,m=>m.id>=18),"crowd limit");
+        w.Clear(); Add(1,50,1060,1); w.Arrange(1080);
+        Check(w.Count==0,"top clipping");
+        var rng=new Random(30);
+        for(int k=0;k<500;k++) {
+            w.Clear();
+            for(int i=0;i<80;i++) Add(i,900+rng.Next(130),400+rng.Next(80),(float)rng.NextDouble());
+            w.Arrange(1080);
+            for(int i=0;i<w.Count;i++) for(int j=0;j<i;j++)
+                if(Math.Abs(w.marks[i].x-w.marks[j].x)<36 && Math.Abs(w.marks[i].y-w.marks[j].y)<32)
+                    throw new Exception("overlap");
+        }
+        Check(true,"500 seeded crowds");
+    }
+}

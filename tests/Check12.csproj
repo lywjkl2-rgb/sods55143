@@ -5,6 +5,6 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Governor.cs;../TransitionBudget.cs;Check12.txt" />
+    <Compile Include="../Governor.cs;../TransitionBudget.cs;../WarningLayout.cs;Visibility.txt;Check12.txt" />
   </ItemGroup>
 </Project>

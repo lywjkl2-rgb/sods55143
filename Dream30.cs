@@ -16,11 +16,20 @@ public sealed class Dream30 : ModBehaviour {
     Quality3Levels? previous, written;
     float seconds;
     int count, over40;
+    AttackWarnings warnings;
     void Awake() {
         oldFps=Application.targetFrameRate;
         oldSync=QualitySettings.vSyncCount;
         Limit();
-        Debug.Log("[Dream30] 1.2 active");
+        Debug.Log("[Dream30] 1.3 active");
+        try {
+            warnings=new AttackWarnings();
+            warnings.Start();
+        } catch(System.Exception ex) {
+            Debug.LogWarning("[Dream30] warning setup skipped: "+ex);
+            warnings?.Dispose();
+            warnings=null;
+        }
     }
     void Limit() {
         cap=Application.isFocused ? 30 : 15;
@@ -47,6 +56,7 @@ public sealed class Dream30 : ModBehaviour {
         var zone=ZoneManager.softInstance;
         double now=Time.realtimeSinceStartupAsDouble;
         transition.Update(zone && zone.isInAnyTransition,Application.isFocused,now);
+        warnings?.Draw(transition.Active || !Application.isFocused || Time.timeScale==0);
         if(transition.Changed) {
             ClearSample();
             if(transition.Active) governor.EnterRoom();
@@ -106,6 +116,7 @@ public sealed class Dream30 : ModBehaviour {
         }
     }
     void OnDestroy() {
+        warnings?.Dispose();
         transition.Restore();
         ambient.Restore();
         RestoreEffects();

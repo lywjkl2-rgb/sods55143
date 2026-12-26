@@ -1,14 +1,22 @@
 # sods55143
 
-**Dream30 v1.2**는 Shape of Dreams의 노트북용 비공식 모드입니다. 게임 창은 30FPS, 백그라운드는 15FPS로 제한합니다.
+**Dream30 v1.3**는 Shape of Dreams의 노트북용 비공식 모드입니다. 게임 창은 30FPS, 백그라운드는 15FPS로 제한합니다.
 
-[설치 ZIP 다운로드](https://github.com/lywjkl2-rgb/sods55143/releases/download/v1.2/Dream30-1.2.zip) · [설정 및 복구 안내](docs/v1.2.txt) · [v1.1 백업](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.1) · [v1.0](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.0)
+[설치 ZIP 다운로드](https://github.com/lywjkl2-rgb/sods55143/releases/download/v1.3/Dream30-1.3.zip) · [표식 사용법](docs/v1.3.txt) · [그래픽 설정](docs/v1.2.txt) · [v1.2 복구용](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.2) · [v1.1 백업](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.1) · [v1.0](https://github.com/lywjkl2-rgb/sods55143/releases/tag/v1.0)
 
 ## 설치
 
-게임을 종료하고 Steam의 로컬 파일 탐색에서 게임 폴더를 엽니다. ZIP 안의 Dream30 폴더를 Mods 아래에 넣고 타이틀 화면에서 Dream30 v1.2를 활성화합니다. 최종 경로는 Mods/Dream30/Dream30.dll입니다. 모드가 렌더링 비율을 조절하려면 게임 내 동적 해상도를 끕니다.
+게임을 종료하고 Steam의 로컬 파일 탐색에서 게임 폴더를 엽니다. ZIP 안의 Dream30 폴더를 Mods 아래에 넣고 타이틀 화면에서 Dream30 v1.3를 활성화합니다. 최종 경로는 Mods/Dream30/Dream30.dll입니다. 모드가 렌더링 비율을 조절하려면 게임 내 동적 해상도를 끕니다.
 
-## 변경 사항
+## v1.3 적 공격 예고
+
+**F8**로 시각 강조만 전환합니다. 원형·부채꼴 경계와 직선형 바닥 예고를 더 선명하게 표시합니다. 공격 준비 중인 적 위에는 느낌표와 진행 막대가 나타나고 게임 예고의 75% 지점부터 색이 바뀝니다. 실제 피격 시각을 예측하지 않습니다.
+
+같은 적의 표식은 하나로 합칩니다. 겹치는 위치에는 4개까지, 화면에는 최대 12개까지 배치합니다. 적 시전자가 연결된 FxCastTelegraph의 Arc 및 Box 예고만 지원합니다. 예고 없는 공격이나 독자적인 보스 패턴은 표시되지 않을 수 있습니다.
+
+모의 테스트 34개가 통과했습니다. 표식 배치 검사는 임의로 생성한 밀집 상황 500개를 포함합니다. 실제 전투 중 표시와 프레임 영향은 아직 확인하지 않았습니다.
+
+## v1.2 그래픽 설정
 
 | 항목 | v1.1 | v1.2 |
 |---|---:|---:|

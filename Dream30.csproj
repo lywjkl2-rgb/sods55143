@@ -251,4 +251,7 @@
       <Private>False</Private>
     </Reference>
   </ItemGroup>
-<ItemGroup><Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(GameManagedDir)\UnityEngine.ParticleSystemModule.dll" Private="false"/></ItemGroup></Project>
+<ItemGroup><Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(GameManagedDir)\UnityEngine.ParticleSystemModule.dll" Private="false"/></ItemGroup>  <ItemGroup>
+    <Reference Include="UnityEngine.UIModule" HintPath="$(GameManagedDir)\UnityEngine.UIModule.dll" Private="false"/>
+  </ItemGroup>
+</Project>
